@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FEF Bank Copenhagen — Enterprise SOC &amp; DORA/NIS2 Console</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0c1424;
+    --card: #10192d;
+    --card-2: #15223e;
+    --border: #223558;
+    --border-soft: #1a2a47;
+    --text: #eef3fc;
+    --muted: #93a6c8;
+    --accent: #3b82f6;
+    --accent-2: #2563eb;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --ok: #10b981;
+    --ok-soft: rgba(16, 185, 129, 0.15);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --bad: #ef4444;
+    --bad-soft: rgba(239, 68, 68, 0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+  }
+
+  /* Authentication Gate */
+  #authGate {
+    min-height: 100vh;
+    padding: 18px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #122242 0%, #070b14 70%);
+  }
+
+  .gate-card {
+    width: 100%;
+    max-width: 540px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .gate-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .step-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .step-tab {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .step-tab.verified {
+    background: var(--ok-soft);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  .step-tab.active.verified {
+    background: var(--ok);
+    color: #042f1a;
+    border-color: var(--ok);
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .mask-preview-box {
+    background: var(--panel);
+    border: 1px dashed #3b5998;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: #dbeafe;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: #4f74bf;
+    background: #1a2949;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-2);
+  }
+
+  .btn-ok {
+    background: var(--ok-soft);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+
+  .btn-warn {
+    background: var(--warn-soft);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+  }
+
+  .btn-bad {
+    background: var(--bad-soft);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: #60a5fa;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill-ok {
+    background: var(--ok-soft);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  .pill-neutral {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+
+  .pill-warn {
+    background: var(--warn-soft);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+
+  .pill-bad {
+    background: var(--bad-soft);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+
+  .pill-info {
+    background: var(--accent-soft);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+  }
+
+  .banner {
+    background: var(--accent-soft);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #dbeafe;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    white-space: pre-line;
+  }
+
+  .banner.ok {
+    background: var(--ok-soft);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #d1fae5;
+  }
+
+  .banner.warn {
+    background: var(--warn-soft);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fef3c7;
+  }
+
+  .banner.bad {
+    background: var(--bad-soft);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fee2e2;
+  }
+
+  .gate-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Workbench Shell */
+  .topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nav-strip {
+    background: #090e1a;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .nav-chip {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .shell-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: calc(100vh - 94px);
+  }
+
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .side-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .side-btn:hover {
+    background: var(--card);
+  }
+
+  .side-btn.active {
+    background: var(--accent-soft);
+    color: #dbeafe;
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+
+  .main {
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .section-panel {
+    display: none;
+  }
+
+  .section-panel.active {
+    display: block;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 4px 0;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--panel);
+    white-space: nowrap;
+  }
+
+  .preview-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .preview-box[contenteditable="true"] {
+    cursor: text;
+  }
+
+  .preview-box[contenteditable="true"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13px;
+    margin: 12px 0 14px 0;
+    cursor: pointer;
+    color: #e2e8f0;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .dossier-row-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .dossier-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .dossier-actions-col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .approve-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .soc-toast-stack {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 380px;
+    width: calc(100vw - 28px);
+    pointer-events: none;
+  }
+
+  .soc-toast {
+    pointer-events: auto;
+    background: #131e36;
+    border: 1px solid rgba(239, 68, 68, 0.65);
+    border-left: 4px solid var(--bad);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .soc-toast-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .soc-toast-title {
+    font-weight: 800;
+    color: #fca5a5;
+  }
+
+  .soc-toast-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .soc-toast-body {
+    color: #e2e8f0;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 900px) {
+    .shell-layout {
+      grid-template-columns: 1fr;
+    }
+    .nav-strip {
+      display: flex;
+    }
+    .sidebar {
+      display: none;
+    }
+    .grid-4, .grid-3, .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== AUTHENTICATION GATE ==================== -->
+<div id="authGate">
+  <div class="gate-card">
+    <div class="gate-header">
+      <div class="row" style="gap:10px;">
+        <div class="brand-mark">FEF</div>
+        <div>
+          <h1 style="margin:0;font-size:17px;font-weight:800;">FEF Bank Copenhagen — Enterprise SOC &amp; DORA/NIS2 Console</h1>
+          <div style="font-size:12px;color:var(--muted);">Copenhagen SOC Workstation · DORA / NIS2 (Lov nr. 434) / GDPR</div>
+        </div>
+      </div>
+      <span class="mono" style="color:var(--muted);" id="gateClock"></span>
+    </div>
+
+    <div class="step-tabs">
+      <button type="button" class="step-tab active" id="stepBtn1" onclick="setGateStep(1)">SSO &amp; Badge</button>
+      <button type="button" class="step-tab" id="stepBtn2" onclick="setGateStep(2)">MitID / MFA</button>
+      <button type="button" class="step-tab" id="stepBtn3" onclick="setGateStep(3)">RBAC Duty</button>
+    </div>
+
+    <div id="gateFeedback" class="banner hidden"></div>
+
+    <!-- Step 1: SSO & Badge -->
+    <div id="gateStep1">
+      <div class="field">
+        <label for="opNameInput">Operator Full Name</label>
+        <input id="opNameInput" class="input" type="text" value="Felicia Amadi" oninput="updateMaskPreview()" />
+      </div>
+
+      <div class="field">
+        <label for="loginEmailInput">Login Email Address (Clear Sign-In Confirmation)</label>
+        <input id="loginEmailInput" class="input mono" type="email" value="feliciaobinnaamadi@gmail.com" oninput="updateMaskPreview()" />
+      </div>
+
+      <div class="field">
+        <label for="ssoPassInput">SSO Password / Hardware Key Token</label>
+        <input id="ssoPassInput" class="input mono" type="password" value="••••••••••••" />
+      </div>
+
+      <div class="field">
+        <label for="requestedRoleSelect">Requested SOC Role</label>
+        <select id="requestedRoleSelect" class="select" onchange="updateMaskPreview()">
+          <option value="SOC L2/L3">SOC L2/L3</option>
+          <option value="CISO">CISO</option>
+          <option value="DPO">DPO</option>
+          <option value="Auditor">Auditor</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Passive Badge &amp; Export Mask Preview (GDPR Art. 5(1)(c) / Art. 25)</label>
+        <div id="passiveBadgePreview" class="mask-preview-box">Felicia Amadi · fe***@gmail.com (Badge/Export)</div>
+      </div>
+
+      <div class="stack">
+        <button type="button" class="btn btn-primary" onclick="setGateStep(2)">Continue to MitID / MFA</button>
+        <button type="button" class="link-btn" onclick="unlockWorkbench()">One-Click Demo Unlock</button>
+      </div>
+    </div>
+
+    <!-- Step 2: MitID / MFA -->
+    <div id="gateStep2" class="hidden">
+      <div class="field">
+        <label for="mfaCodeInput">MitID Erhverv Challenge Token</label>
+        <input id="mfaCodeInput" class="input mono" type="text" value="849201" />
+      </div>
+      <div class="field">
+        <label for="workstationInput">Workstation Binding</label>
+        <input id="workstationInput" class="input" type="text" value="Copenhagen SOC Workstation (Europe/Copenhagen)" />
+      </div>
+      <div class="row">
+        <button type="button" class="btn" onclick="setGateStep(1)">Back</button>
+        <button type="button" class="btn" onclick="regenerateCode()">New Token</button>
+        <button type="button" class="btn btn-primary" onclick="setGateStep(3)">Continue to RBAC Duty</button>
+      </div>
+    </div>
+
+    <!-- Step 3: RBAC Duty -->
+    <div id="gateStep3" class="hidden">
+      <div class="field">
+        <label for="gateRoleSelect">Active Duty Role</label>
+        <select id="gateRoleSelect" class="select">
+          <option value="SOC L2/L3">SOC L2/L3</option>
+          <option value="CISO">CISO</option>
+          <option value="DPO">DPO</option>
+          <option value="Auditor">Auditor</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gateScopeSelect">Regulatory Scope</label>
+        <select id="gateScopeSelect" class="select">
+          <option value="DORA + NIS2 (Lov nr. 434) + GDPR Art. 5, 25, 33 &amp; 34">DORA + NIS2 (Lov nr. 434) + GDPR Art. 5, 25, 33 &amp; 34</option>
+          <option value="DORA ICT Operational Resilience">DORA ICT Operational Resilience</option>
+          <option value="NIS2 (Lov nr. 434) National Security">NIS2 (Lov nr. 434) National Security</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" onclick="setGateStep(2)">Back</button>
+        <button type="button" class="btn btn-primary" onclick="unlockWorkbench()">Enter Console</button>
+      </div>
+    </div>
+
+    <div class="gate-footer">
+      <span>Copenhagen SOC Workstation · DORA / NIS2 (Lov nr. 434) / GDPR Art. 5, 25, 33 &amp; 34</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== WORKBENCH SHELL ==================== -->
+<div id="workbenchShell" class="hidden">
+  <div id="socToastStack" class="soc-toast-stack" aria-live="polite"></div>
+  <header class="topbar">
+    <div class="row">
+      <strong>FEF Bank Copenhagen — Enterprise SOC &amp; DORA/NIS2 Console</strong>
+      <span class="pill pill-info mono" id="headerOperatorBadge">Felicia Amadi · fe***@gmail.com</span>
+      <span class="pill pill-ok" id="headerRoleBadge">Role: SOC L2/L3</span>
+      <span class="pill pill-warn" id="headerLockdownBadge">SANDBOX READY</span>
+      <button type="button" id="headerIncidentBadge" class="pill pill-bad hidden" style="cursor:pointer;" onclick="triageActiveIncident()">ACTIVE INCIDENT · SEV-1 (0)</button>
+    </div>
+    <div class="row">
+      <select id="roleSwitcher" class="select btn-sm" style="width:auto;" onchange="switchRole(this.value)">
+        <option value="SOC L2/L3">SOC L2/L3</option>
+        <option value="CISO">CISO</option>
+        <option value="DPO">DPO</option>
+        <option value="Auditor">Auditor</option>
+      </select>
+      <button type="button" class="btn btn-sm btn-bad" onclick="engageFullContainmentLockdown()">Lockdown Rails</button>
+      <button type="button" class="btn btn-sm btn-ok" onclick="releaseFullContainmentLockdown()">Restore Rails</button>
+      <button type="button" class="btn btn-sm btn-warn" onclick="resetDemoState()">Reset Demo</button>
+      <button type="button" class="btn btn-sm" onclick="lockSession()">Lock</button>
+    </div>
+  </header>
+
+  <nav class="nav-strip">
+    <button type="button" class="nav-chip active" data-sec="sec-dossiers" onclick="switchSection('sec-dossiers')">1. Dossiers &amp; Sign-Off</button>
+    <button type="button" class="nav-chip" data-sec="sec-containment" onclick="switchSection('sec-containment')">2. Containment &amp; Clocks</button>
+    <button type="button" class="nav-chip" data-sec="sec-materiality" onclick="switchSection('sec-materiality')">3. Materiality &amp; Risk</button>
+    <button type="button" class="nav-chip" data-sec="sec-ports" onclick="switchSection('sec-ports')">4. Banking Ports &amp; IP Locks</button>
+    <button type="button" class="nav-chip" data-sec="sec-threatlab" onclick="switchSection('sec-threatlab')">5. Threat Lab</button>
+    <button type="button" class="nav-chip" data-sec="sec-siem" onclick="switchSection('sec-siem')">6. SIEM Logs</button>
+    <button type="button" class="nav-chip" data-sec="sec-schema" onclick="switchSection('sec-schema')">7. SQL &amp; JSON</button>
+    <button type="button" class="nav-chip" data-sec="sec-tprm" onclick="switchSection('sec-tprm')">8. ICT 3rd-Party &amp; DR</button>
+  </nav>
+
+  <div class="shell-layout">
+    <aside class="sidebar">
+      <button type="button" class="side-btn active" data-sec="sec-dossiers" onclick="switchSection('sec-dossiers')">1. Dossiers &amp; Sign-Off</button>
+      <button type="button" class="side-btn" data-sec="sec-containment" onclick="switchSection('sec-containment')">2. Containment &amp; Clocks</button>
+      <button type="button" class="side-btn" data-sec="sec-materiality" onclick="switchSection('sec-materiality')">3. Materiality &amp; Risk</button>
+      <button type="button" class="side-btn" data-sec="sec-ports" onclick="switchSection('sec-ports')">4. Banking Ports &amp; IP Locks</button>
+      <button type="button" class="side-btn" data-sec="sec-threatlab" onclick="switchSection('sec-threatlab')">5. Threat Lab</button>
+      <button type="button" class="side-btn" data-sec="sec-siem" onclick="switchSection('sec-siem')">6. SIEM Logs</button>
+      <button type="button" class="side-btn" data-sec="sec-schema" onclick="switchSection('sec-schema')">7. SQL &amp; JSON</button>
+      <button type="button" class="side-btn" data-sec="sec-tprm" onclick="switchSection('sec-tprm')">8. ICT 3rd-Party &amp; DR</button>
+    </aside>
+
+    <main class="main">
+      <div id="globalBanner" class="banner hidden"></div>
+
+      <!-- 1. DOSSIERS & SIGN-OFF -->
+      <section id="sec-dossiers" class="section-panel active">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h3 class="card-title" style="margin:0;">Dossier Queue &amp; Role Sign-Off</h3>
+            <div class="row">
+              <button type="button" class="btn btn-sm" onclick="createNewDossier()">+ New Dossier</button>
+              <button type="button" class="btn btn-sm btn-warn" onclick="applyPiiRedaction(state.selectedDossierId)">Redact PII (***)</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="downloadApprovedDossier()">Download Statutory Filing</button>
+            </div>
+          </div>
+          <div id="dossierQueueCards"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Dossier Document (<span id="editDossierIdLabel" class="mono">DOS-EVAL-0003</span>)</h3>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="dossierIncidentInput">Named Incident</label>
+              <input id="dossierIncidentInput" class="input" type="text" oninput="syncDossierNarrative()" />
+            </div>
+
+            <div class="field">
+              <label for="dossierScopeInput">Statutory Scope &amp; Framework</label>
+              <input id="dossierScopeInput" class="input mono" type="text" oninput="syncDossierNarrative()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="dossierSummaryInput">Executive Summary</label>
+            <textarea id="dossierSummaryInput" class="textarea" rows="3" oninput="syncDossierNarrative()"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="dossierContainmentInput">Containment, Blast Radius &amp; Failover Notes</label>
+            <input id="dossierContainmentInput" class="input" type="text" oninput="syncDossierNarrative()" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="dossierRootCauseInput">Root Cause &amp; Operational Impact</label>
+              <textarea id="dossierRootCauseInput" class="textarea" rows="2" oninput="syncDossierNarrative()"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="dossierFilingNotesInput">DORA / NIS2 / GDPR Regulatory Filing Notes</label>
+              <textarea id="dossierFilingNotesInput" class="textarea" rows="2" oninput="syncDossierNarrative()"></textarea>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="dossierPiiCheckbox" type="checkbox" onchange="togglePiiCheckbox(this.checked)" />
+            <span>PII Redacted &amp; Verified (PII_CHECK — masks identifiers with ***)</span>
+          </label>
+
+          <div class="approve-row">
+            <button type="button" class="btn btn-sm" id="btnSignL2L3" onclick="toggleRoleSignature('L2L3')">Toggle L2/L3 Sign-Off</button>
+            <button type="button" class="btn btn-sm" id="btnSignDPO" onclick="toggleRoleSignature('DPO')">Toggle DPO Sign-Off</button>
+            <button type="button" class="btn btn-sm" id="btnSignCISO" onclick="toggleRoleSignature('CISO')">Toggle CISO Sign-Off</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Live Dossier Preview (<span id="previewDossierIdLabel" class="mono">DOS-EVAL-0003</span>)</h3>
+          <div id="dossierPreviewBox" class="preview-box" contenteditable="true" spellcheck="true" oninput="syncFromLivePreview()"></div>
+        </div>
+      </section>
+
+      <!-- 2. CONTAINMENT & CLOCKS -->
+      <section id="sec-containment" class="section-panel">
+        <div class="grid-4">
+          <div class="card">
+            <div class="kpi-label">DORA Initial (4h/24h)</div>
+            <div class="kpi-val" id="kpiDora24">24h 00m left</div>
+            <div class="mono" style="color:var(--muted);">EU DORA Incident Reporting</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">DORA 72h Intermediate</div>
+            <div class="kpi-val" id="kpiDora72">72h 00m left</div>
+            <div class="mono" style="color:var(--muted);">Impact &amp; recovery window</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">NIS2 (Lov nr. 434)</div>
+            <div class="kpi-val" id="kpiNis2">24h 00m left</div>
+            <div class="mono" style="color:var(--muted);">Early warning &amp; notice</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">GDPR Art. 33 &amp; 34</div>
+            <div class="kpi-val" id="kpiGdpr">72h 00m left</div>
+            <div class="mono" style="color:var(--muted);">Supervisory &amp; data subject notice</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Containment Runtime Log &amp; State Export</h3>
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="advanceClockWindow()">Advance Triage (+1h)</button>
+            <button type="button" class="btn btn-sm btn-bad" onclick="engageFullContainmentLockdown()">Engage Full Lockdown</button>
+            <button type="button" class="btn btn-sm btn-ok" onclick="releaseFullContainmentLockdown()">Restore Rails</button>
+            <button type="button" class="btn btn-sm" onclick="exportContainmentJson()">Export State (.JSON)</button>
+          </div>
+          <div id="containmentLogBox" class="preview-box"></div>
+        </div>
+      </section>
+
+      <!-- 3. MATERIALITY & RISK -->
+      <section id="sec-materiality" class="section-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Materiality Evaluation Inputs</h3>
+            <div class="field">
+              <label for="matScopeSelect">Scope</label>
+              <select id="matScopeSelect" class="select" onchange="recomputeMateriality()">
+                <option value="NIS2_GROUP_VENDOR_ENTITY">NIS2_GROUP_VENDOR_ENTITY</option>
+                <option value="DORA_FINANCIAL_ENTITY">DORA_FINANCIAL_ENTITY</option>
+                <option value="JOINT_DORA_NIS2_GROUP">JOINT_DORA_NIS2_GROUP</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="matClientsInput">Affected Clients</label>
+              <input id="matClientsInput" class="input" type="number" value="18400" oninput="recomputeMateriality()" />
+            </div>
+            <div class="field">
+              <label for="matEurInput">Economic Impact (EUR)</label>
+              <input id="matEurInput" class="input" type="number" value="340000" oninput="recomputeMateriality()" />
+            </div>
+            <div class="field">
+              <label for="matHoursInput">Service Disruption (Hours)</label>
+              <input id="matHoursInput" class="input" type="number" step="0.5" value="2.5" oninput="recomputeMateriality()" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="generateMaterialitySnapshot()">Generate Snapshot &amp; Dossier</button>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Live Materiality Posture</h3>
+            <div id="matSummaryBox" class="preview-box"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Materiality Snapshots</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Eval ID</th>
+                  <th>Scope</th>
+                  <th>Score</th>
+                  <th>Classification</th>
+                  <th>Trigger</th>
+                  <th>Dossier</th>
+                </tr>
+              </thead>
+              <tbody id="matTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. BANKING PORTS & IP LOCKS -->
+      <section id="sec-ports" class="section-panel">
+        <div class="card">
+          <h3 class="card-title">Danish &amp; Nordic Payment Connectors</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Port / Connector</th>
+                  <th>Rail</th>
+                  <th>Criticality</th>
+                  <th>State</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="portsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Sticky IP + Location Quarantine Lock</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label for="lockIpInput">IPv4 / CIDR</label>
+              <input id="lockIpInput" class="input mono" type="text" value="198.51.100.77" />
+            </div>
+            <div class="field">
+              <label for="lockLocInput">Location</label>
+              <input id="lockLocInput" class="input" type="text" value="Copenhagen Edge / External" />
+            </div>
+            <div class="field">
+              <label for="lockReasonInput">Reason</label>
+              <input id="lockReasonInput" class="input" type="text" value="Anomalous clearing replay" />
+            </div>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-sm btn-warn" onclick="addStickyLock()">Add IP+Location Lock</button>
+            <button type="button" class="btn btn-sm" onclick="clearLocks()">Clear All Locks</button>
+          </div>
+          <div id="locksBox" class="preview-box"></div>
+        </div>
+      </section>
+
+      <!-- 5. THREAT LAB -->
+      <section id="sec-threatlab" class="section-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Panel A: Vendor &amp; Supply Chain Abuse</h3>
+            <div class="field">
+              <label for="vendorSelect">ICT Vendor</label>
+              <select id="vendorSelect" class="select">
+                <option value="NordPay Ledger (Tier-1)">NordPay Ledger (Tier-1)</option>
+                <option value="BalticCore CI/CD &amp; SDK">BalticCore CI/CD &amp; SDK</option>
+                <option value="CloudVault EU (4th-Party)">CloudVault EU (4th-Party)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vendorVectorSelect">Abuse Vector</label>
+              <select id="vendorVectorSelect" class="select">
+                <option value="VENDOR_OAUTH">VENDOR_OAUTH · Rogue OAuth Grant</option>
+                <option value="COMPROMISED_BUILD_DEPENDENCY">COMPROMISED_BUILD_DEPENDENCY · Poisoned SDK</option>
+                <option value="SUBCONTRACTOR_BREACH">SUBCONTRACTOR_BREACH · 4th-Party Breach</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vendorPortSelect">Target Port to Isolate</label>
+              <select id="vendorPortSelect" class="select">
+                <option value="Straksclear / Clearing">Straksclear / Clearing</option>
+                <option value="Nets / Dankort Clearing">Nets / Dankort Clearing</option>
+                <option value="MitID Gateway">MitID Gateway</option>
+                <option value="SWIFT / SEPA Bridge">SWIFT / SEPA Bridge</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runVendorAttack()">Execute Vendor Abuse</button>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Panel B: Customer Portal &amp; Login Scenario</h3>
+            <div class="field">
+              <label for="custScenarioSelect">Scenario</label>
+              <select id="custScenarioSelect" class="select">
+                <option value="BRUTE_FORCE_6X">6x Brute-Force Credential Attack</option>
+                <option value="CREDENTIAL_STUFFING">Credential Stuffing Campaign</option>
+                <option value="VALID_CREDS_FROM_LOCKED_IP">Valid Login from Attacked IP+Location</option>
+                <option value="SILENCED_CUSTOMER_TYPO">Customer Login Typo (Silenced — Benign)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="custOriginSelect">Origin IP &amp; Location</label>
+              <select id="custOriginSelect" class="select">
+                <option value="185.220.101.44|Moscow, Russia|Europe/Moscow">Moscow, Russia (185.220.101.44)</option>
+                <option value="91.98.112.70|Tehran, Iran|Asia/Tehran">Tehran, Iran (91.98.112.70)</option>
+                <option value="103.82.44.19|Beijing, China|Asia/Shanghai">Beijing, China (103.82.44.19)</option>
+                <option value="80.62.116.12|Copenhagen, Denmark|Europe/Copenhagen">Copenhagen, Denmark (80.62.116.12)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="runCustomerAttack()">Execute Customer Scenario</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Threat Lab Execution Output</h3>
+          <div id="threatLabBox" class="preview-box">Execute a vendor or customer scenario to emit SIEM telemetry and propagate materiality/containment state.</div>
+        </div>
+      </section>
+
+      <!-- 6. SIEM LOGS -->
+      <section id="sec-siem" class="section-panel">
+        <div class="card">
+          <h3 class="card-title">SIEM Activity Logs</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Location</th>
+                  <th>Event</th>
+                  <th>Outcome</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="siemTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SQL & JSON -->
+      <section id="sec-schema" class="section-panel">
+        <div class="card">
+          <h3 class="card-title">SQL &amp; JSON Schema</h3>
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-sm" onclick="showSchema('sql')">PostgreSQL DDL</button>
+            <button type="button" class="btn btn-sm" onclick="showSchema('json')">Canonical JSON</button>
+          </div>
+          <div id="schemaBox" class="preview-box"></div>
+        </div>
+      </section>
+
+      <!-- 8. ICT 3RD-PARTY & DR -->
+      <section id="sec-tprm" class="section-panel">
+        <div class="card">
+          <h3 class="card-title">ICT Third-Party Oversight &amp; Resilience Testing</h3>
+          <button type="button" class="btn btn-sm btn-primary" style="margin-bottom:10px;" onclick="runResilienceTest()">Run Resilience Test</button>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Scope</th>
+                  <th>Result</th>
+                  <th>Evidence Hash</th>
+                </tr>
+              </thead>
+              <tbody id="tprmTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "fef_bank_copenhagen_soc_console_state";
+
+  function defaultState() {
+    return {
+      consoleEdition: "enterprise",
+      opName: "Felicia Amadi",
+      loginEmail: "feliciaobinnaamadi@gmail.com",
+      role: "SOC L2/L3",
+      activeSection: "sec-dossiers",
+      selectedDossierId: "DOS-EVAL-0003",
+      clockHours: 0,
+      attackCount: 0,
+      unreadIncidents: 0,
+      evalCount: 3,
+      score: 78,
+      classification: "MAJOR_INCIDENT",
+      lastTrigger: "6x Brute-Force Credential Attack (Baseline)",
+      lockdownActive: false,
+      gateVerified: { 1: false, 2: false, 3: false },
+      locks: {
+        "185.220.101.44|Moscow, Russia": "6x Brute-Force Credential Attack"
+      },
+      containmentLog: [
+        "2026-12-05 00:06:00 CET · SYSTEM · FEF Bank Copenhagen Enterprise SOC & DORA/NIS2 Console initialized (offline, zero network calls)"
+      ],
+      snapshots: [
+        {
+          evalId: "EVAL-0003",
+          scope: "NIS2_GROUP_VENDOR_ENTITY",
+          score: 78,
+          classification: "MAJOR_INCIDENT",
+          trigger: "6x Brute-Force Credential Attack (Baseline)",
+          dossierId: "DOS-EVAL-0003"
+        }
+      ],
+      ports: [
+        { name: "Nets / Dankort Clearing", rail: "ISO 8583", criticality: "CRITICAL", state: "ACTIVE" },
+        { name: "Straksclear / Clearing", rail: "Instant DKK", criticality: "CRITICAL", state: "ACTIVE" },
+        { name: "MitID Gateway", rail: "OIDC / eID", criticality: "CRITICAL", state: "ACTIVE" },
+        { name: "SWIFT / SEPA Bridge", rail: "ISO 20022", criticality: "HIGH", state: "ACTIVE" }
+      ],
+      dossiers: {
+        "DOS-EVAL-0003": {
+          dossierId: "DOS-EVAL-0003",
+          evalId: "EVAL-0003",
+          scope: "NIS2_GROUP_VENDOR_ENTITY",
+          frameworkLabel: "DORA Art. 19 | NIS2 (Lov nr. 434) | GDPR Art. 33 & 34",
+          incidentName: "6x Brute-Force Credential Attack (Baseline)",
+          status: "PENDING_APPROVAL",
+          piiRedacted: false,
+          summary: "Promoted baseline dossier covering vendor OAuth monitoring and customer portal brute-force containment for ***.",
+          containment: "Sticky IP+Location lock active for 185.220.101.44 (Moscow, Russia).",
+          rootCause: "Automated credential replay and edge authentication probes evaluated against FEF Bank Copenhagen identity controls; score 78/100 (MAJOR_INCIDENT) with payment rails monitored.",
+          filingNotes: "DORA Art. 19 initial/intermediate assessment logged; NIS2 (Lov nr. 434) early warning posture evaluated; GDPR Art. 33 & 34 impact screen maintained with *** redaction.",
+          signoffs: { L2L3: false, DPO: false, CISO: false },
+          customDocumentText: ""
+        }
+      },
+      siem: [
+        { time: "2026-12-04 21:10:12 MSK", location: "Moscow, Russia", event: "6x Brute-Force Credential Attack", outcome: "ATTACK_BLOCKED", detail: "IP quarantined under sticky lock" },
+        { time: "2026-12-04 21:42:05 CET", location: "Copenhagen, Denmark", event: "MitID Sign-In", outcome: "SUCCESSFUL_LOGIN", detail: "Session verified" },
+        { time: "2026-12-04 22:04:33 CET", location: "Aarhus, Denmark", event: "Customer Login Typo", outcome: "SILENCED_TYPO", detail: "Benign typo suppressed (no alert)" }
+      ],
+      tprm: [
+        { id: "TPRM-01", scope: "NordPay Ledger → CloudVault EU (4th-Party)", result: "PASSED", hash: "sha256:8f4e2a91c0b7d3e6" },
+        { id: "TPRM-02", scope: "BalticCore CI/CD & SDK", result: "PASSED", hash: "sha256:3c91d74a2e8f5b10" }
+      ]
+    };
+  }
+
+  const state = defaultState();
+  const gateVerified = { 1: false, 2: false, 3: false };
+
+  function save() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    } catch (e) {}
+  }
+
+  function load() {
+    try {
+      if (!window.localStorage) return;
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        Object.assign(state, parsed);
+      }
+    } catch (e) {}
+  }
+
+  function maskEmail(email) {
+    const parts = String(email || "").trim().split("@");
+    if (parts.length !== 2) return "fe***@gmail.com";
+    return (parts[0].slice(0, 2) || "fe") + "***@" + parts[1];
+  }
+
+  function updateMaskPreview() {
+    const nameEl = document.getElementById("opNameInput");
+    const emailEl = document.getElementById("loginEmailInput");
+    const roleEl = document.getElementById("requestedRoleSelect");
+    const previewEl = document.getElementById("passiveBadgePreview");
+    if (!nameEl || !emailEl || !previewEl) return;
+    state.opName = (nameEl.value || "").trim() || "Felicia Amadi";
+    state.loginEmail = (emailEl.value || "").trim() || "feliciaobinnaamadi@gmail.com";
+    if (roleEl) state.role = roleEl.value || "SOC L2/L3";
+    previewEl.textContent = state.opName + " · " + maskEmail(state.loginEmail) + " (Badge/Export)";
+
+    const mfaCodeEl = document.getElementById("mfaCodeInput");
+    const mfaAssuranceEl = document.getElementById("mitidAssuranceSelect");
+    const mfaPrevEl = document.getElementById("mfaVerificationPreview");
+    if (mfaPrevEl && mfaCodeEl) {
+      mfaPrevEl.textContent = state.opName + " · MitID Token " + (mfaCodeEl.value || "849201") + " · " + (mfaAssuranceEl ? mfaAssuranceEl.value : "NSIS High");
+    }
+
+    const gRoleEl = document.getElementById("gateRoleSelect");
+    const gScopeEl = document.getElementById("gateScopeSelect");
+    if (gRoleEl && roleEl && document.activeElement !== gRoleEl) {
+      gRoleEl.value = roleEl.value;
+    }
+    if (gScopeEl) {
+      const wsEl = document.getElementById("workstationInput");
+      if (wsEl && !wsEl.value.trim()) wsEl.value = "Copenhagen SOC Workstation (Europe/Copenhagen)";
+    }
+    save();
+  }
+
+  function showBanner(msg, kind) {
+    const el = document.getElementById("globalBanner");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "banner" + (kind ? " " + kind : "");
+    el.classList.remove("hidden");
+  }
+
+  function showGateFeedback(msg, kind) {
+    const el = document.getElementById("gateFeedback");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "banner" + (kind ? " " + kind : "");
+    el.classList.remove("hidden");
+  }
+
+  function renderGateTabs(activeStep) {
+    if (!state.gateVerified) state.gateVerified = { 1: false, 2: false, 3: false };
+    [1, 2, 3].forEach(function (i) {
+      const btn = document.getElementById("stepBtn" + i);
+      if (!btn) return;
+      if (typeof activeStep === "number") {
+        btn.classList.toggle("active", i === activeStep);
+      }
+      btn.classList.toggle("verified", Boolean(state.gateVerified[i]));
+    });
+  }
+
+  function setGateStep(n) {
+    try {
+      updateMaskPreview();
+      [1, 2, 3].forEach(function (i) {
+        const stepEl = document.getElementById("gateStep" + i);
+        const btnEl = document.getElementById("stepBtn" + i);
+        if (stepEl) stepEl.classList.toggle("hidden", i !== n);
+        if (btnEl) btnEl.classList.toggle("active", i === n);
+      });
+    } catch (e) {}
+  }
+
+  function regenerateCode() {
+    document.getElementById("mfaCodeInput").value = String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  function unlockWorkbench() {
+    try {
+      updateMaskPreview();
+      const gRole = document.getElementById("gateRoleSelect");
+      const rRole = document.getElementById("requestedRoleSelect");
+      state.role = (gRole && gRole.value) || (rRole && rRole.value) || "SOC L2/L3";
+      const gateEl = document.getElementById("authGate");
+      const shellEl = document.getElementById("workbenchShell");
+      if (gateEl) gateEl.classList.add("hidden");
+      if (shellEl) shellEl.classList.remove("hidden");
+      save();
+      renderAll();
+      showBanner("Authenticated as " + state.opName + " (" + maskEmail(state.loginEmail) + ") · Role: " + state.role + " · Console ready.", "ok");
+    } catch (e) {
+      const gateEl = document.getElementById("authGate");
+      const shellEl = document.getElementById("workbenchShell");
+      if (gateEl) gateEl.classList.add("hidden");
+      if (shellEl) shellEl.classList.remove("hidden");
+    }
+  }
+
+  function lockSession() {
+    document.getElementById("workbenchShell").classList.add("hidden");
+    document.getElementById("authGate").classList.remove("hidden");
+    setGateStep(1);
+    updateMaskPreview();
+  }
+
+  function switchRole(role) {
+    state.role = role;
+    save();
+    renderAll();
+    showBanner("Active role switched to " + role + ".", "ok");
+  }
+
+  function switchSection(secId) {
+    state.activeSection = secId;
+    if (secId === "sec-dossiers") {
+      state.unreadIncidents = 0;
+    }
+    document.querySelectorAll(".section-panel").forEach(function (p) {
+      p.classList.toggle("active", p.id === secId);
+    });
+    document.querySelectorAll(".nav-chip, .side-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-sec") === secId);
+    });
+    save();
+    renderAll();
+  }
+
+  function triageActiveIncident() {
+    state.unreadIncidents = 0;
+    switchSection("sec-dossiers");
+  }
+
+  function emitSocToast(title, detail) {
+    const stack = document.getElementById("socToastStack");
+    if (!stack) return;
+    const toast = document.createElement("div");
+    toast.className = "soc-toast";
+    toast.innerHTML =
+      "<div class='soc-toast-head'>" +
+        "<span class='soc-toast-title'>" + title + "</span>" +
+        "<button type='button' class='soc-toast-close' aria-label='Dismiss'>&times;</button>" +
+      "</div>" +
+      "<div class='soc-toast-body'>" + detail + "</div>" +
+      "<div class='row'>" +
+        "<button type='button' class='btn btn-sm btn-primary'>Inspect Dossier</button>" +
+        "<button type='button' class='btn btn-sm'>SIEM Log</button>" +
+      "</div>";
+    const btns = toast.querySelectorAll("button");
+    const closeBtn = btns[0];
+    const dossierBtn = btns[1];
+    const siemBtn = btns[2];
+    const removeToast = function () {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    };
+    closeBtn.onclick = removeToast;
+    dossierBtn.onclick = function () {
+      removeToast();
+      triageActiveIncident();
+    };
+    siemBtn.onclick = function () {
+      removeToast();
+      switchSection("sec-siem");
+    };
+    stack.prepend(toast);
+    setTimeout(removeToast, 9000);
+  }
+
+  function logContainment(msg) {
+    state.containmentLog.unshift(nowTz("Europe/Copenhagen") + " · " + state.role + " · " + msg);
+    save();
+  }
+
+  function advanceClockWindow() {
+    state.clockHours += 1;
+    logContainment("Advanced triage window by +1h (total +" + state.clockHours + "h)");
+    renderAll();
+    showBanner("Triage clock advanced by +1h.", "ok");
+  }
+
+  function engageFullContainmentLockdown() {
+    state.lockdownActive = true;
+    state.ports.forEach(function (p) { p.state = "ISOLATED"; });
+    state.locks["185.220.101.44|Moscow, Russia"] = "Full Containment Lockdown";
+    state.locks["103.82.44.19|Beijing, China"] = "Full Containment Lockdown";
+    logContainment("FULL LOCKDOWN: All 4 banking rails isolated & IP+Location locks enforced");
+    state.unreadIncidents = (state.unreadIncidents || 0) + 1;
+    emitSocToast(
+      "FULL CONTAINMENT LOCKDOWN · SEV-1",
+      "All 4 banking rails isolated and sticky IP+Location quarantine locks enforced."
+    );
+    renderAll();
+    showBanner("FULL CONTAINMENT LOCKDOWN ENGAGED: All banking rails isolated.", "bad");
+  }
+
+  function releaseFullContainmentLockdown() {
+    state.lockdownActive = false;
+    state.ports.forEach(function (p) { p.state = "ACTIVE"; });
+    logContainment("LOCKDOWN RELEASED: All banking rails restored to ACTIVE");
+    renderAll();
+    showBanner("Containment lockdown released; rails restored to ACTIVE.", "ok");
+  }
+
+  function maskCustomerPII(value) {
+  if (Array.isArray(value)) {
+    return value.map(item => maskCustomerPII(item));
+  }
+  if (value && typeof value === "object") {
+    const piiKeys = new Set([
+      "customerName", "customer_name", "clientName", "client_name",
+      "customerEmail", "customer_email", "clientEmail", "client_email",
+      "accountIban", "account_iban", "iban", "accountNumber", "account_number",
+      "customerIp", "customer_ip", "clientIp", "client_ip", "ipAddress", "ip_address",
+      "phone", "customerPhone", "customer_phone", "cpr", "ssn", "nationalId"
+    ]);
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (piiKeys.has(k) && typeof v === "string" && v.trim()) {
+        if (k.toLowerCase().includes("email")) {
+          out[k] = v.replace(/^(.{2}).*(@.*)$/, "$1***$2");
+        } else if (k.toLowerCase().includes("ip")) {
+          out[k] = v.replace(/\.\d+$/, ".***");
+        } else if (k.toLowerCase().includes("iban") || k.toLowerCase().includes("account")) {
+          out[k] = v.length > 6 ? v.slice(0, 4) + " **** " + v.slice(-4) : "****";
+        } else {
+          out[k] = v.split(" ").map(part => part ? part[0] + "***" : "").join(" ");
+        }
+      } else {
+        out[k] = maskCustomerPII(v);
+      }
+    }
+    return out;
+  }
+  return value;
+}
+
+function exportContainmentJson() {
+  const maskedExportPayload = {
+    complianceNotice: "GDPR Art. 5(1)(c) & Art. 25 — Affected customer PII masked in exported report",
+    exportedAt: new Date().toISOString(),
+    state: maskCustomerPII(state)
+  };
+  const blob = new Blob([JSON.stringify(maskedExportPayload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "fef_bank_copenhagen_soc_console_state.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  logContainment("Exported fef_bank_copenhagen_soc_console_state.json (customer PII masked)");
+  renderAll();
+}
+
+  function selectDossier(id) {
+    state.selectedDossierId = id;
+    switchSection("sec-dossiers");
+  }
+
+  function computeDossierApprovalState(d) {
+    if (!d) return { sL2: false, sDpo: false, sCiso: false };
+    const sL2 = Boolean(d.signoffs && d.signoffs.L2L3);
+    const sDpo = Boolean(d.signoffs && d.signoffs.DPO);
+    const sCiso = Boolean(d.signoffs && d.signoffs.CISO);
+    const allSigned = sL2 && sDpo && sCiso;
+    const anySigned = sL2 || sDpo || sCiso;
+    if (d.piiRedacted && allSigned) {
+      d.status = "APPROVED_FOR_DOWNLOAD";
+    } else if (anySigned) {
+      d.status = "PARTIALLY_SIGNED";
+    } else {
+      d.status = "PENDING_APPROVAL";
+    }
+    return { sL2: sL2, sDpo: sDpo, sCiso: sCiso };
+  }
+
+  function buildAutoDossierDefaults(d) {
+    const incidentTitle = (d.incidentName && d.incidentName.trim()) || state.lastTrigger || "6x Brute-Force Credential Attack (Baseline)";
+    const scopeVal = (d.scope && d.scope.trim()) || "NIS2_GROUP_VENDOR_ENTITY";
+    const frameworkVal = (d.frameworkLabel && d.frameworkLabel.trim()) || ("DORA Art. 19 | NIS2 (Lov nr. 434) | GDPR Art. 33 & 34 [" + scopeVal + "]");
+    const isolatedPorts = state.ports.filter(function (p) { return p.state === "ISOLATED"; }).map(function (p) { return p.name; });
+    const railNote = isolatedPorts.length
+      ? "Isolated rails: " + isolatedPorts.join(", ") + "."
+      : "Core payment rails (Nets/Dankort, Straksclear, MitID Gateway, SWIFT/SEPA) operational.";
+    const lockEntries = Object.keys(state.locks);
+    const lockNote = lockEntries.length
+      ? "Sticky IP+Location locks active: " + lockEntries.map(function (k) { return k.replace("|", " @ "); }).join("; ") + "."
+      : "No active IP+Location quarantine locks.";
+
+    return {
+      incidentName: incidentTitle,
+      frameworkLabel: frameworkVal,
+      summary: "Incident dossier for " + incidentTitle + " recorded under " + scopeVal + " with materiality score " + state.score + "/100 (" + state.classification + ") for ***.",
+      containment: lockNote + " " + railNote + " Containment mode: " + (state.lockdownActive ? "FULL_LOCKDOWN" : "SELECTIVE_CONTAINMENT") + ".",
+      rootCause: "Trigger event '" + incidentTitle + "' evaluated under " + scopeVal + " (score " + state.score + "/100, " + state.classification + "). " + railNote,
+      filingNotes: "Statutory filing prepared under " + frameworkVal + " for DORA (24h/72h), NIS2 (Lov nr. 434), and GDPR Art. 33 & 34 clocks with *** identifier masking."
+    };
+  }
+
+  function ensureDossierFieldsPopulated(d) {
+    if (!d) return;
+    const defaults = buildAutoDossierDefaults(d);
+    if (!d.incidentName || !d.incidentName.trim()) d.incidentName = defaults.incidentName;
+    if (!d.frameworkLabel || !d.frameworkLabel.trim()) d.frameworkLabel = defaults.frameworkLabel;
+    if (!d.summary || !d.summary.trim()) d.summary = defaults.summary;
+    if (!d.containment || !d.containment.trim()) d.containment = defaults.containment;
+    if (!d.rootCause || !d.rootCause.trim()) d.rootCause = defaults.rootCause;
+    if (!d.filingNotes || !d.filingNotes.trim()) d.filingNotes = defaults.filingNotes;
+  }
+
+  function createNewDossier() {
+    state.evalCount += 1;
+    const id = "DOS-EVAL-000" + state.evalCount;
+    const defaults = buildAutoDossierDefaults({
+      incidentName: state.lastTrigger || "Incident Evaluation",
+      scope: "NIS2_GROUP_VENDOR_ENTITY",
+      frameworkLabel: "DORA Art. 19 | NIS2 (Lov nr. 434) | GDPR Art. 33 & 34"
+    });
+    state.dossiers[id] = {
+      dossierId: id,
+      evalId: "EVAL-000" + state.evalCount,
+      scope: "NIS2_GROUP_VENDOR_ENTITY",
+      frameworkLabel: defaults.frameworkLabel,
+      incidentName: defaults.incidentName,
+      status: "PENDING_APPROVAL",
+      piiRedacted: false,
+      summary: "Promoted incident dossier covering vendor & customer telemetry for ***.",
+      containment: defaults.containment,
+      rootCause: defaults.rootCause,
+      filingNotes: defaults.filingNotes,
+      signoffs: { L2L3: false, DPO: false, CISO: false },
+      customDocumentText: ""
+    };
+    state.selectedDossierId = id;
+    logContainment("Created new dossier " + id);
+    renderAll();
+    showBanner("Created and selected " + id + ".", "ok");
+  }
+
+  function applyPiiRedaction(id) {
+    const d = state.dossiers[id];
+    if (!d) return;
+    ensureDossierFieldsPopulated(d);
+    d.incidentName = redactStr(d.incidentName);
+    d.frameworkLabel = redactStr(d.frameworkLabel);
+    d.summary = redactStr(d.summary);
+    d.containment = redactStr(d.containment);
+    d.rootCause = redactStr(d.rootCause);
+    d.filingNotes = redactStr(d.filingNotes);
+    if (d.customDocumentText) d.customDocumentText = redactStr(d.customDocumentText);
+    d.piiRedacted = true;
+    computeDossierApprovalState(d);
+    logContainment("Redacted PII (***) on " + id);
+    renderAll();
+    showBanner("PII redacted with *** on " + id + ".", "ok");
+  }
+
+  function togglePiiCheckbox(checked) {
+    const d = state.dossiers[state.selectedDossierId];
+    if (!d) return;
+    ensureDossierFieldsPopulated(d);
+    d.piiRedacted = Boolean(checked);
+    if (checked) {
+      d.incidentName = redactStr(d.incidentName);
+      d.frameworkLabel = redactStr(d.frameworkLabel);
+      d.summary = redactStr(d.summary);
+      d.containment = redactStr(d.containment);
+      d.rootCause = redactStr(d.rootCause);
+      d.filingNotes = redactStr(d.filingNotes);
+      if (d.customDocumentText) d.customDocumentText = redactStr(d.customDocumentText);
+    }
+    computeDossierApprovalState(d);
+    logContainment("PII_CHECK set to " + d.piiRedacted + " on " + d.dossierId);
+    renderAll();
+  }
+
+  function approveGate(gate) {
+    const d = state.dossiers[state.selectedDossierId];
+    if (!d) return;
+    ensureDossierFieldsPopulated(d);
+    d.signoffs[gate] = !Boolean(d.signoffs[gate]);
+    computeDossierApprovalState(d);
+    logContainment(gate + (d.signoffs[gate] ? " signed" : " unsigned") + " on " + d.dossierId);
+    renderAll();
+    showBanner(gate + (d.signoffs[gate] ? " signed" : " unsigned") + " on " + d.dossierId + ".", "ok");
+  }
+
+  function toggleRoleSignature(gate) {
+    approveGate(gate);
+  }
+
+  function syncDossierNarrative() {
+    const d = state.dossiers[state.selectedDossierId];
+    if (!d) return;
+    const incEl = document.getElementById("dossierIncidentInput");
+    const scpEl = document.getElementById("dossierScopeInput");
+    const sumEl = document.getElementById("dossierSummaryInput");
+    const cntEl = document.getElementById("dossierContainmentInput");
+    const rcEl = document.getElementById("dossierRootCauseInput");
+    const fnEl = document.getElementById("dossierFilingNotesInput");
+    if (incEl) d.incidentName = incEl.value;
+    if (scpEl) d.frameworkLabel = scpEl.value;
+    if (sumEl) d.summary = sumEl.value;
+    if (cntEl) d.containment = cntEl.value;
+    if (rcEl) d.rootCause = rcEl.value;
+    if (fnEl) d.filingNotes = fnEl.value;
+    d.customDocumentText = "";
+    save();
+    const prev = document.getElementById("dossierPreviewBox");
+    if (document.activeElement !== prev) {
+      prev.textContent = formatDossier(d);
+    }
+  }
+
+  function syncFromLivePreview() {
+    const d = state.dossiers[state.selectedDossierId];
+    const prev = document.getElementById("dossierPreviewBox");
+    if (!d || !prev) return;
+    const edited = prev.innerText;
+    d.customDocumentText = edited;
+
+    const incMatch = edited.match(/^Triggered Incident:\s*(.*)$/m);
+    const scpMatch = edited.match(/^Statutory Framework:\s*(.*)$/m);
+    const sumMatch = edited.match(/^Executive Summary:\s*(.*)$/m);
+    const cntMatch = edited.match(/^Containment Notes:\s*(.*)$/m);
+    const rcMatch = edited.match(/^Root Cause & Impact:\s*(.*)$/m);
+    const fnMatch = edited.match(/^Regulatory Filing Notes:\s*(.*)$/m);
+
+    if (incMatch) {
+      d.incidentName = incMatch[1];
+      const incEl = document.getElementById("dossierIncidentInput");
+      if (document.activeElement !== incEl) incEl.value = d.incidentName;
+    }
+    if (scpMatch) {
+      d.frameworkLabel = scpMatch[1];
+      const scpEl = document.getElementById("dossierScopeInput");
+      if (document.activeElement !== scpEl) scpEl.value = d.frameworkLabel;
+    }
+    if (sumMatch) {
+      d.summary = sumMatch[1];
+      const sumEl = document.getElementById("dossierSummaryInput");
+      if (document.activeElement !== sumEl) sumEl.value = d.summary;
+    }
+    if (cntMatch) {
+      d.containment = cntMatch[1];
+      const cntEl = document.getElementById("dossierContainmentInput");
+      if (document.activeElement !== cntEl) cntEl.value = d.containment;
+    }
+    if (rcMatch) {
+      d.rootCause = rcMatch[1];
+      const rcEl = document.getElementById("dossierRootCauseInput");
+      if (document.activeElement !== rcEl) rcEl.value = d.rootCause;
+    }
+    if (fnMatch) {
+      d.filingNotes = fnMatch[1];
+      const fnEl = document.getElementById("dossierFilingNotesInput");
+      if (document.activeElement !== fnEl) fnEl.value = d.filingNotes;
+    }
+    save();
+  }
+
+  function formatDossier(d) {
+    computeDossierApprovalState(d);
+    ensureDossierFieldsPopulated(d);
+    if (d.customDocumentText && d.customDocumentText.trim().length > 0) {
+      return d.piiRedacted ? redactStr(d.customDocumentText) : d.customDocumentText;
+    }
+    const incidentLabel = d.piiRedacted ? redactStr(d.incidentName) : d.incidentName;
+    const frameworkText = d.piiRedacted ? redactStr(d.frameworkLabel) : d.frameworkLabel;
+    const summaryText = d.piiRedacted ? redactStr(d.summary) : d.summary;
+    const containmentText = d.piiRedacted ? redactStr(d.containment) : d.containment;
+    const rootCauseText = d.piiRedacted ? redactStr(d.rootCause) : d.rootCause;
+    const filingNotesText = d.piiRedacted ? redactStr(d.filingNotes) : d.filingNotes;
+    const activePorts = state.ports.map(function (p) { return p.name + " [" + p.state + "]"; }).join(", ");
+    const lockedIps = Object.keys(state.locks).length
+      ? Object.keys(state.locks).map(function (k) { return k.replace("|", " @ ") + " (" + state.locks[k] + ")"; }).join("; ")
+      : "None";
+
+    return [
+      "FEF BANK COPENHAGEN — STATUTORY REGULATORY INCIDENT REPORT",
+      "Statutory Framework: " + frameworkText,
+      "------------------------------------------------------------------------",
+      "Dossier ID:         " + d.dossierId + " (" + d.evalId + ")",
+      "Triggered Incident: " + incidentLabel,
+      "Entity Scope:       " + d.scope,
+      "Timestamp (CET):    " + nowTz("Europe/Copenhagen"),
+      "Materiality Score:  " + state.score + "/100 (" + state.classification + ")",
+      "PII Check (***):    " + (d.piiRedacted ? "VERIFIED" : "UNVERIFIED"),
+      "Sign-Off Status:    " + d.status,
+      "------------------------------------------------------------------------",
+      "Executive Summary:  " + summaryText,
+      "Containment Notes:  " + containmentText,
+      "Root Cause & Impact:" + rootCauseText,
+      "Regulatory Filing Notes: " + filingNotesText,
+      "------------------------------------------------------------------------",
+      "Payment Rails:      " + activePorts,
+      "Quarantine Locks:   " + lockedIps,
+      "Reporting Clocks:   DORA 24h=" + Math.max(0, 24 - state.clockHours) + "h | DORA 72h=" + Math.max(0, 72 - state.clockHours) + "h | NIS2=" + Math.max(0, 24 - state.clockHours) + "h | GDPR=" + Math.max(0, 72 - state.clockHours) + "h",
+      "Sign-Offs:          L2/L3=" + (d.signoffs.L2L3 ? "SIGNED" : "UNSIGNED") + " | DPO=" + (d.signoffs.DPO ? "SIGNED" : "UNSIGNED") + " | CISO=" + (d.signoffs.CISO ? "SIGNED" : "UNSIGNED")
+    ].join("\n");
+  }
+
+  function downloadApprovedDossier() {
+    const d = state.dossiers[state.selectedDossierId];
+    if (!d) return;
+    computeDossierApprovalState(d);
+    if (!(d.piiRedacted && d.signoffs.L2L3 && d.signoffs.DPO && d.signoffs.CISO && d.status === "APPROVED_FOR_DOWNLOAD")) {
+      showBanner("Download blocked: check PII Redacted & Verified (***) and obtain L2/L3, DPO, and CISO approvals first.", "bad");
+      return;
+    }
+    const blob = new Blob([formatDossier(d)], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = d.dossierId + "_STATUTORY_FILING.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showBanner("Downloaded " + d.dossierId + "_STATUTORY_FILING.txt.", "ok");
+  }
+
+  function recomputeMateriality() {
+    const scope = document.getElementById("matScopeSelect").value;
+    const clients = Number(document.getElementById("matClientsInput").value || 0);
+    const eur = Number(document.getElementById("matEurInput").value || 0);
+    const hours = Number(document.getElementById("matHoursInput").value || 0);
+    const calc = Math.min(100, Math.round(Math.min(35, clients / 700) + Math.min(30, eur / 15000) + Math.min(20, hours * 6) + state.attackCount * 5 + 8));
+    state.score = calc;
+    state.classification = calc >= 60 ? "MAJOR_INCIDENT" : "SIGNIFICANT_INCIDENT";
+    document.getElementById("matSummaryBox").textContent =
+      "Scope: " + scope + "\nScore: " + state.score + "/100 (" + state.classification + ")\nTrigger: " + state.lastTrigger + "\nLinked Dossier: " + state.selectedDossierId;
+  }
+
+  function generateMaterialitySnapshot() {
+    recomputeMateriality();
+    state.evalCount += 1;
+    const evalId = "EVAL-000" + state.evalCount;
+    const dosId = "DOS-" + evalId;
+    const scope = document.getElementById("matScopeSelect").value;
+    const defaults = buildAutoDossierDefaults({
+      incidentName: state.lastTrigger,
+      scope: scope,
+      frameworkLabel: "DORA Art. 19 | NIS2 (Lov nr. 434) | GDPR Art. 33 & 34"
+    });
+    state.snapshots.unshift({
+      evalId: evalId,
+      scope: scope,
+      score: state.score,
+      classification: state.classification,
+      trigger: state.lastTrigger,
+      dossierId: dosId
+    });
+    state.dossiers[dosId] = {
+      dossierId: dosId,
+      evalId: evalId,
+      scope: scope,
+      frameworkLabel: defaults.frameworkLabel,
+      incidentName: defaults.incidentName,
+      status: "PENDING_APPROVAL",
+      piiRedacted: false,
+      summary: "Promoted snapshot " + evalId + " (" + state.lastTrigger + ") for ***.",
+      containment: defaults.containment,
+      rootCause: defaults.rootCause,
+      filingNotes: defaults.filingNotes,
+      signoffs: { L2L3: false, DPO: false, CISO: false },
+      customDocumentText: ""
+    };
+    state.selectedDossierId = dosId;
+    logContainment("Generated " + evalId + " and linked " + dosId);
+    renderAll();
+    showBanner("Generated " + evalId + " and linked " + dosId + ".", "ok");
+  }
+
+  function togglePort(idx) {
+    const p = state.ports[idx];
+    if (!p) return;
+    p.state = p.state === "ACTIVE" ? "ISOLATED" : "ACTIVE";
+    logContainment(p.name + " -> " + p.state);
+    renderAll();
+  }
+
+  function addStickyLock() {
+    const ip = (document.getElementById("lockIpInput").value || "198.51.100.77").trim();
+    const loc = (document.getElementById("lockLocInput").value || "Copenhagen Edge").trim();
+    const reason = (document.getElementById("lockReasonInput").value || "Manual Lock").trim();
+    state.locks[ip + "|" + loc] = reason;
+    logContainment("Quarantined IP+Location " + ip + " (" + loc + ")");
+    renderAll();
+  }
+
+  function clearLocks() {
+    state.locks = {};
+    logContainment("Cleared all IP+Location quarantine locks");
+    renderAll();
+  }
+
+  function propagateThreat(label, loc, portName, outcome, detail) {
+    state.attackCount += 1;
+    state.lastTrigger = label;
+    state.score = Math.min(100, state.score + (outcome === "SILENCED_TYPO" ? 0 : 6));
+    state.classification = state.score >= 60 ? "MAJOR_INCIDENT" : "SIGNIFICANT_INCIDENT";
+    if (portName) {
+      state.ports.forEach(function (p) { if (p.name === portName) p.state = "ISOLATED"; });
+    }
+    const d = state.dossiers[state.selectedDossierId];
+    if (d && outcome !== "SILENCED_TYPO") {
+      const defaults = buildAutoDossierDefaults({
+        incidentName: label,
+        scope: d.scope,
+        frameworkLabel: "DORA Art. 19 | NIS2 (Lov nr. 434) | GDPR Art. 33 & 34"
+      });
+      d.incidentName = label;
+      d.frameworkLabel = defaults.frameworkLabel;
+      d.summary = redactStr("Threat " + label + " recorded (Score " + state.score + "/100) for ***.");
+      d.containment = defaults.containment;
+      d.rootCause = defaults.rootCause;
+      d.filingNotes = defaults.filingNotes;
+      d.customDocumentText = "";
+      d.signoffs = { L2L3: false, DPO: false, CISO: false };
+      d.status = "PENDING_APPROVAL";
+    }
+    state.siem.unshift({
+      time: nowTz("Europe/Copenhagen"),
+      location: loc,
+      event: label,
+      outcome: outcome,
+      detail: detail
+    });
+    logContainment(label + " -> " + outcome);
+    if (outcome !== "SILENCED_TYPO") {
+      state.unreadIncidents = (state.unreadIncidents || 0) + 1;
+      const sevLabel = state.score >= 60 ? "SEV-1" : "SEV-2";
+      emitSocToast(
+        "ACTIVE INCIDENT · " + sevLabel + " (" + state.score + "/100)",
+        label + " — " + detail + " (" + loc + ")"
+      );
+    }
+  }
+
+  function runVendorAttack() {
+    const vendor = document.getElementById("vendorSelect").value;
+    const vec = document.getElementById("vendorVectorSelect").value;
+    const port = document.getElementById("vendorPortSelect").value;
+    const label = "[VENDOR] " + vec + " · " + vendor;
+    propagateThreat(label, "Copenhagen / Vendor Chain", port, "ATTACK_BLOCKED", port + " isolated");
+    document.getElementById("threatLabBox").textContent = "Executed " + label + "\nPort Isolated: " + port + "\nScore: " + state.score + "/100";
+    renderAll();
+    showBanner("Vendor attack executed: " + label, "warn");
+  }
+
+  function runCustomerAttack() {
+    const sc = document.getElementById("custScenarioSelect").value;
+    const scText = document.getElementById("custScenarioSelect").selectedOptions[0].text;
+    const parts = document.getElementById("custOriginSelect").value.split("|");
+    const ip = parts[0], loc = parts[1], tz = parts[2];
+    const key = ip + "|" + loc;
+
+    if (sc === "SILENCED_CUSTOMER_TYPO") {
+      propagateThreat("[TYPO] " + scText, loc, null, "SILENCED_TYPO", "Silenced benign customer login typo");
+      document.getElementById("threatLabBox").textContent = "Silenced benign customer login typo (" + loc + "). No alert or lock created.";
+    } else if (sc === "VALID_CREDS_FROM_LOCKED_IP" && state.locks[key]) {
+      propagateThreat("[LOCKED-IP] " + scText, loc, null, "ATTACK_BLOCKED", "Rejected valid login due to sticky lock on " + key);
+      document.getElementById("threatLabBox").textContent = "Rejected valid login because sticky IP+Location lock is active on " + key + ".";
+    } else {
+      state.locks[key] = scText;
+      propagateThreat("[CUSTOMER] " + scText + " (" + ip + ")", loc, null, "ATTACK_BLOCKED", "Quarantined " + key);
+      document.getElementById("threatLabBox").textContent = "Executed " + scText + " from " + loc + " (" + ip + ") at " + nowTz(tz) + ". Sticky lock applied.";
+    }
+    renderAll();
+    showBanner("Customer scenario executed: " + scText, "warn");
+  }
+
+  function runResilienceTest() {
+    const h = "sha256:" + Math.random().toString(16).slice(2, 18);
+    state.tprm.unshift({
+      id: "DR-0" + (state.tprm.length + 1),
+      scope: "Copenhagen DR & Failover (" + state.lastTrigger + ")",
+      result: "PASSED",
+      hash: h
+    });
+    logContainment("Completed resilience drill (" + h + ")");
+    renderAll();
+    showBanner("Resilience test PASSED (" + h + ").", "ok");
+  }
+
+  function showSchema(mode) {
+    document.getElementById("schemaBox").textContent = mode === "json"
+      ? JSON.stringify({ bank: "FEF Bank Copenhagen", console: "fef_bank_copenhagen_soc_console", operator: state.opName, score: state.score, classification: state.classification, activeDossier: state.selectedDossierId }, null, 2)
+      : "CREATE TABLE soc_containment_dossiers (\n  dossier_id VARCHAR(32) PRIMARY KEY,\n  score INT NOT NULL,\n  pii_redacted BOOLEAN NOT NULL DEFAULT FALSE,\n  signoff_l2l3 BOOLEAN NOT NULL DEFAULT FALSE,\n  signoff_dpo BOOLEAN NOT NULL DEFAULT FALSE,\n  signoff_ciso BOOLEAN NOT NULL DEFAULT FALSE\n);";
+  }
+
+  function renderDossierQueue() {
+    const container = document.getElementById("dossierQueueCards");
+    const ids = Object.keys(state.dossiers);
+    if (!state.dossiers[state.selectedDossierId] && ids.length) state.selectedDossierId = ids[0];
+
+    container.innerHTML = ids.map(function (id) {
+      const d = state.dossiers[id];
+      const isSelected = id === state.selectedDossierId;
+      const approval = computeDossierApprovalState(d);
+      const incidentTitle = d.incidentName || state.lastTrigger || "Baseline Evaluation";
+      const statusCls = d.status === "APPROVED_FOR_DOWNLOAD"
+        ? "pill-ok"
+        : (d.status === "PARTIALLY_SIGNED" ? "pill-warn" : "pill-neutral");
+
+      return (
+        "<div class='dossier-row-card' style='" + (isSelected ? "border-color:var(--accent);" : "") + "'>" +
+          "<div>" +
+            "<div class='mono'><strong>" + d.dossierId + "</strong></div>" +
+            "<div style='font-size:12.5px;font-weight:700;color:#e2e8f0;margin-top:4px;'>Incident: " + incidentTitle + "</div>" +
+            "<div class='dossier-pills'>" +
+              "<span class='pill " + statusCls + "'>" + d.status + "</span>" +
+              "<span class='pill " + (d.piiRedacted ? "pill-ok" : "pill-neutral") + "'>" + (d.piiRedacted ? "REDACTED (***)" : "PENDING ***") + "</span>" +
+              "<span class='pill " + (approval.sL2 ? "pill-ok" : "pill-neutral") + "'>" + (approval.sL2 ? "L2/L3 Signed" : "L2/L3 Unsigned") + "</span>" +
+              "<span class='pill " + (approval.sDpo ? "pill-ok" : "pill-neutral") + "'>" + (approval.sDpo ? "DPO Signed" : "DPO Unsigned") + "</span>" +
+              "<span class='pill " + (approval.sCiso ? "pill-ok" : "pill-neutral") + "'>" + (approval.sCiso ? "CISO Signed" : "CISO Unsigned") + "</span>" +
+            "</div>" +
+          "</div>" +
+          "<div class='dossier-actions-col'>" +
+            "<button type='button' class='btn btn-sm' onclick=\"selectDossier('" + id + "')\">Select</button>" +
+            "<button type='button' class='btn btn-sm " + (approval.sL2 ? "btn-ok" : "") + "' onclick=\"selectDossier('" + id + "'); approveGate('L2L3');\">L2/L3</button>" +
+            "<button type='button' class='btn btn-sm " + (approval.sDpo ? "btn-ok" : "") + "' onclick=\"selectDossier('" + id + "'); approveGate('DPO');\">DPO</button>" +
+            "<button type='button' class='btn btn-sm " + (approval.sCiso ? "btn-ok" : "") + "' onclick=\"selectDossier('" + id + "'); approveGate('CISO');\">CISO</button>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    const active = state.dossiers[state.selectedDossierId];
+    if (active) {
+      const approval = computeDossierApprovalState(active);
+      ensureDossierFieldsPopulated(active);
+      document.getElementById("editDossierIdLabel").textContent = active.dossierId;
+      document.getElementById("previewDossierIdLabel").textContent = active.dossierId;
+      const incEl = document.getElementById("dossierIncidentInput");
+      const scpEl = document.getElementById("dossierScopeInput");
+      const sumEl = document.getElementById("dossierSummaryInput");
+      const cntEl = document.getElementById("dossierContainmentInput");
+      const rcEl = document.getElementById("dossierRootCauseInput");
+      const fnEl = document.getElementById("dossierFilingNotesInput");
+      const cbEl = document.getElementById("dossierPiiCheckbox");
+      const prevEl = document.getElementById("dossierPreviewBox");
+      const btnL2 = document.getElementById("btnSignL2L3");
+      const btnDpo = document.getElementById("btnSignDPO");
+      const btnCiso = document.getElementById("btnSignCISO");
+      if (btnL2) btnL2.className = "btn btn-sm " + (approval.sL2 ? "btn-ok" : "");
+      if (btnDpo) btnDpo.className = "btn btn-sm " + (approval.sDpo ? "btn-ok" : "");
+      if (btnCiso) btnCiso.className = "btn btn-sm " + (approval.sCiso ? "btn-ok" : "");
+      if (incEl && document.activeElement !== incEl) incEl.value = active.incidentName;
+      if (scpEl && document.activeElement !== scpEl) scpEl.value = active.frameworkLabel;
+      if (sumEl && document.activeElement !== sumEl) sumEl.value = active.summary;
+      if (cntEl && document.activeElement !== cntEl) cntEl.value = active.containment;
+      if (rcEl && document.activeElement !== rcEl) rcEl.value = active.rootCause;
+      if (fnEl && document.activeElement !== fnEl) fnEl.value = active.filingNotes;
+      if (cbEl) cbEl.checked = Boolean(active.piiRedacted);
+      if (document.activeElement !== prevEl) {
+        prevEl.textContent = formatDossier(active);
+      }
+    }
+  }
+
+  function renderAll() {
+    document.getElementById("headerOperatorBadge").textContent = state.opName + " · " + maskEmail(state.loginEmail);
+    document.getElementById("headerRoleBadge").textContent = "Role: " + state.role;
+    document.getElementById("roleSwitcher").value = state.role;
+    const lkBadge = document.getElementById("headerLockdownBadge");
+    lkBadge.textContent = state.lockdownActive ? "FULL LOCKDOWN" : "SANDBOX READY";
+    lkBadge.className = "pill " + (state.lockdownActive ? "pill-bad" : "pill-warn");
+
+    const incBadge = document.getElementById("headerIncidentBadge");
+    if (incBadge) {
+      if ((state.unreadIncidents || 0) > 0) {
+        const sevLabel = state.score >= 60 ? "SEV-1" : "SEV-2";
+        incBadge.textContent = "ACTIVE INCIDENT · " + sevLabel + " (" + state.unreadIncidents + ")";
+        incBadge.classList.remove("hidden");
+      } else {
+        incBadge.classList.add("hidden");
+      }
+    }
+
+    renderDossierQueue();
+
+    document.getElementById("kpiDora24").textContent = Math.max(0, 24 - state.clockHours) + "h 00m left";
+    document.getElementById("kpiDora72").textContent = Math.max(0, 72 - state.clockHours) + "h 00m left";
+    document.getElementById("kpiNis2").textContent = Math.max(0, 24 - state.clockHours) + "h 00m left";
+    document.getElementById("kpiGdpr").textContent = Math.max(0, 72 - state.clockHours) + "h 00m left";
+    document.getElementById("containmentLogBox").textContent = state.containmentLog.slice(0, 12).join("\n");
+
+    recomputeMateriality();
+    document.getElementById("matTableBody").innerHTML = state.snapshots.map(function (s) {
+      return "<tr><td class='mono'>" + s.evalId + "</td><td class='mono'>" + s.scope + "</td><td><strong>" + s.score + "</strong>/100</td><td><span class='pill pill-bad'>" + s.classification + "</span></td><td>" + s.trigger + "</td><td><button type='button' class='btn btn-sm' onclick=\"selectDossier('" + s.dossierId + "')\">" + s.dossierId + "</button></td></tr>";
+    }).join("");
+
+    document.getElementById("portsTableBody").innerHTML = state.ports.map(function (p, i) {
+      return "<tr><td><strong>" + p.name + "</strong></td><td class='mono'>" + p.rail + "</td><td>" + p.criticality + "</td><td><span class='pill " + (p.state === "ACTIVE" ? "pill-ok" : "pill-bad") + "'>" + p.state + "</span></td><td><button type='button' class='btn btn-sm' onclick='togglePort(" + i + ")'>" + (p.state === "ACTIVE" ? "Isolate" : "Restore") + "</button></td></tr>";
+    }).join("");
+
+    const lockKeys = Object.keys(state.locks);
+    document.getElementById("locksBox").textContent = lockKeys.length
+      ? lockKeys.map(function (k) { return "• " + k.replace("|", " · ") + " — " + state.locks[k]; }).join("\n")
+      : "No active IP+Location quarantine locks.";
+
+    document.getElementById("siemTableBody").innerHTML = state.siem.map(function (r) {
+      const cls = r.outcome === "ATTACK_BLOCKED" ? "pill-bad" : (r.outcome === "SUCCESSFUL_LOGIN" ? "pill-ok" : "pill-info");
+      return "<tr><td class='mono'>" + r.time + "</td><td><strong>" + r.location + "</strong></td><td>" + r.event + "</td><td><span class='pill " + cls + "'>" + r.outcome + "</span></td><td>" + r.detail + "</td></tr>";
+    }).join("");
+
+    document.getElementById("tprmTableBody").innerHTML = state.tprm.map(function (t) {
+      return "<tr><td class='mono'><strong>" + t.id + "</strong></td><td>" + t.scope + "</td><td><span class='pill pill-ok'>" + t.result + "</span></td><td class='mono'>" + t.hash + "</td></tr>";
+    }).join("");
+
+    showSchema("sql");
+    save();
+  }
+
+  function resetDemoState() {
+    const fresh = defaultState();
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    Object.assign(state, fresh);
+    const stack = document.getElementById("socToastStack");
+    if (stack) stack.innerHTML = "";
+    save();
+    renderAll();
+    showBanner("Reset FEF Bank Copenhagen Enterprise SOC Console to baseline.", "ok");
+  }
+
+  window.setGateStep = setGateStep;
+  window.updateMaskPreview = updateMaskPreview;
+  window.regenerateCode = regenerateCode;
+  window.unlockWorkbench = unlockWorkbench;
+  window.lockSession = lockSession;
+  window.switchRole = switchRole;
+  window.switchSection = switchSection;
+  window.triageActiveIncident = triageActiveIncident;
+  window.advanceClockWindow = advanceClockWindow;
+  window.engageFullContainmentLockdown = engageFullContainmentLockdown;
+  window.releaseFullContainmentLockdown = releaseFullContainmentLockdown;
+  window.exportContainmentJson = exportContainmentJson;
+  window.selectDossier = selectDossier;
+  window.createNewDossier = createNewDossier;
+  window.applyPiiRedaction = applyPiiRedaction;
+  window.togglePiiCheckbox = togglePiiCheckbox;
+  window.approveGate = approveGate;
+  window.toggleRoleSignature = toggleRoleSignature;
+  window.syncDossierNarrative = syncDossierNarrative;
+  window.syncFromLivePreview = syncFromLivePreview;
+  window.downloadApprovedDossier = downloadApprovedDossier;
+  window.recomputeMateriality = recomputeMateriality;
+  window.generateMaterialitySnapshot = generateMaterialitySnapshot;
+  window.togglePort = togglePort;
+  window.addStickyLock = addStickyLock;
+  window.clearLocks = clearLocks;
+  window.runVendorAttack = runVendorAttack;
+  window.runCustomerAttack = runCustomerAttack;
+  window.runResilienceTest = runResilienceTest;
+  window.showSchema = showSchema;
+  window.resetDemoState = resetDemoState;
+
+  const API_BASE = "https://fef-soc-backend.onrender.com";
+  let socAuthToken = null;
+
+  function nowTz(timeZone) {
+    try {
+      return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: timeZone || "Europe/Copenhagen",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(new Date()) + " CET";
+    } catch (e) {
+      return new Date().toISOString();
+    }
+  }
+
+  function redactStr(val) {
+    if (val === null || val === undefined) return "";
+    return String(val)
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "***@***.***")
+      .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "***.***.***.***");
+  }
+
+  async function syncBackend(path, payload) {
+    try {
+      const headers = Object.assign(
+        { "Content-Type": "application/json" },
+        socAuthToken ? { Authorization: "Bearer " + socAuthToken } : {}
+      );
+      const res = await fetch(API_BASE + path, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload || {})
+      });
+      return await res.json().catch(() => ({}));
+    } catch (err) {
+      return null;
+    }
+  }
+
+  const _origUnlockWorkbench = window.unlockWorkbench;
+  window.unlockWorkbench = async function () {
+    const emailEl = document.getElementById("loginEmailInput");
+    const passEl = document.getElementById("ssoPassInput");
+    const mfaEl = document.getElementById("mfaCodeInput");
+    const emailVal = (emailEl && emailEl.value.trim()) || "feliciaobinnaamadi@gmail.com";
+    const passVal = (passEl && passEl.value) || "password";
+    const mfaVal = (mfaEl && mfaEl.value.trim()) || "849201";
+
+    const loginRes = await syncBackend("/api/auth/login", { email: emailVal, password: passVal });
+    if (loginRes && loginRes.token) {
+      socAuthToken = loginRes.token;
+      const mfaRes = await syncBackend("/api/auth/mfa/verify", { code: mfaVal });
+      if (mfaRes && mfaRes.token) {
+        socAuthToken = mfaRes.token;
+      }
+    }
+    _origUnlockWorkbench();
+  };
+
+  const _origRunVendorAttack = window.runVendorAttack;
+  window.runVendorAttack = function () {
+    _origRunVendorAttack();
+    const vendor = document.getElementById("vendorSelect")?.value || "Vendor";
+    const vec = document.getElementById("vendorVectorSelect")?.value || "VENDOR_ABUSE";
+    const port = document.getElementById("vendorPortSelect")?.value || "Payment Rail";
+    syncBackend("/api/threat-lab/events", {
+      title: "[VENDOR] " + vec + " · " + vendor,
+      category: "vendor_supply_chain",
+      severity: "high",
+      targetPort: null,
+      details: { vendor, vector: vec, isolatedRail: port, operator: state.opName, email: state.loginEmail }
+    });
+  };
+
+  const _origRunCustomerAttack = window.runCustomerAttack;
+  window.runCustomerAttack = function () {
+    _origRunCustomerAttack();
+    const sc = document.getElementById("custScenarioSelect")?.value || "CUSTOMER_SCENARIO";
+    const origin = (document.getElementById("custOriginSelect")?.value || "").split("|");
+    syncBackend("/api/threat-lab/events", {
+      title: "[CUSTOMER] " + sc,
+      category: "customer_portal",
+      severity: sc === "SILENCED_CUSTOMER_TYPO" ? "low" : "high",
+      sourceIp: origin[0] || null,
+      details: { scenario: sc, location: origin[1] || "Unknown", operator: state.opName, email: state.loginEmail }
+    });
+  };
+
+  const _origAddStickyLock = window.addStickyLock;
+  window.addStickyLock = function () {
+    _origAddStickyLock();
+    const ip = (document.getElementById("lockIpInput")?.value || "198.51.100.77").trim();
+    const loc = (document.getElementById("lockLocInput")?.value || "Copenhagen Edge").trim();
+    const reason = (document.getElementById("lockReasonInput")?.value || "Manual Lock").trim();
+    syncBackend("/api/locks", {
+      lockType: "ip",
+      targetValue: ip,
+      reason: loc + " — " + reason
+    });
+  };
+
+  load();
+  updateMaskPreview();
+  renderGateTabs(1);
+  document.getElementById("gateClock").textContent = nowTz("Europe/Copenhagen");
+})();
+</script>
+</body>
+</html>
